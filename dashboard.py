@@ -2031,6 +2031,14 @@ def pipeline_move():
 
 
 def run_daily_recommendations():
+    if flags.enabled("market_scan", True):  # runs unless switched Off
+        try:
+            import market_scan
+            market_scan.run(lambda: get_conn(DB_PATH))
+            home_stats.clear_cache()
+        except Exception as e:
+            print(f"Market scan failed: {e}")
+
     conn = get_conn(DB_PATH)
     users = conn.execute("SELECT id, daily_recs_min_score FROM users WHERE daily_recs_enabled = 1 "
                          "AND COALESCE(account_type, 'seeker') = 'seeker'").fetchall()

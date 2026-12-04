@@ -43,6 +43,7 @@
 .ss-cc::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ss-yolk);
                  box-shadow: 0 0 0 5px rgba(255, 167, 0, 0.18); align-self: flex-start; margin-top: 6px; }
 .ss-cc-text { flex: 1; min-width: 0; color: var(--ss-mut); }
+.ss-cc-short { display: none; }
 .ss-cc-text strong { color: var(--ss-txt); }
 .ss-cc a, .ss-cc-panel a { color: var(--ss-link); font-weight: 600; text-underline-offset: 3px; }
 .ss-cc-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: none; }
@@ -100,11 +101,14 @@
 .ss-cc-toast.in { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 680px) {
-  .ss-cc { flex-direction: column; align-items: stretch; gap: 12px; left: 10px; right: 10px; bottom: 10px;
-           padding: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  /* Kept short on phones so it doesn't cover the page's main button: one line of text, one row of buttons */
+  .ss-cc { flex-direction: column; align-items: stretch; gap: 10px; left: 8px; right: 8px; bottom: 8px;
+           padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 13px; }
   .ss-cc::before { display: none; }
-  .ss-cc-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .ss-cc-actions .ss-cc-primary { grid-column: 1 / -1; grid-row: 1; }
+  .ss-cc-long { display: none; }
+  .ss-cc-short { display: inline; }
+  .ss-cc-actions { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+  .ss-cc-actions .ss-cc-btn { padding: 10px 6px; min-height: 40px; }
   .ss-cc-panel { padding: 20px; }
   .ss-cc-panel-actions .ss-cc-btn { flex: 1; }
   .ss-cc-grow { flex-basis: 100%; height: 0; }

@@ -9,6 +9,17 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#F5F2EB">
 <meta name="description" content="Sunny Side is a free job hunter's board: it reads your application emails, scores roles against your resume and drafts your cover letters.">
+{% set site_base = (request.url_root if 'localhost' in request.host or '127.0.0.1' in request.host else request.url_root|replace('http://', 'https://'))|trim('/') %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sunny Side">
+<meta property="og:title" content="Sunny Side: every job you apply to, tracked in one place">
+<meta property="og:description" content="Free job hunter's board. Reads your application emails (read-only), scores roles against your resume and drafts your cover letters.">
+<meta property="og:url" content="{{ site_base }}/">
+<meta property="og:image" content="{{ site_base }}/static/site/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sunny Side: every job you apply to, tracked in one place.">
+<meta name="twitter:card" content="summary_large_image">
 {% include "legal/_head.html" %}
 <script>
   // Same theme as the board: saved choice, else light
@@ -333,6 +344,21 @@ section { position: relative; }
 .cta p { color: var(--mut); font-size: 17px; margin-bottom: 30px; }
 
 
+/* ---------- FAQ ---------- */
+.faq { padding: 80px 0 24px; }
+.faq h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; max-width: 640px; }
+.faq-list { margin-top: 28px; display: grid; gap: 10px; max-width: 820px; }
+.faq details { background: var(--sur); border: 1px solid var(--bdr); border-radius: 14px; padding: 0 20px; }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 28px 18px 0; position: relative; font-weight: 600; font-size: 17px;
+               letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-family: var(--font-mono);
+                      font-size: 20px; color: var(--accent-txt); transition: transform .2s var(--ease); }
+.faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.faq summary:focus-visible { outline: 2px solid var(--yolk); outline-offset: 4px; border-radius: 6px; }
+.faq details p { color: var(--mut); padding: 0 0 18px; max-width: 70ch; }
+.hero-note a { color: inherit; text-decoration: underline; text-decoration-color: var(--yolk); text-underline-offset: 3px; }
+
 /* ---------- Reveal on scroll (only hidden when it will animate) ---------- */
 .motion .reveal { opacity: 0; transform: translateY(18px); }
 .motion .reveal.in { opacity: 1; transform: none;
@@ -375,11 +401,12 @@ section { position: relative; }
 @media (max-width: 560px) {
   .container { padding: 0 16px; }
   .hero { padding: 24px 0 48px; }
-  .sun-stage { height: 250px; }
-  .sun-wrap { width: 150px; height: 150px; }
+  /* Small enough that the headline and "Start free" fit on a phone's first screen */
+  .sun-stage { height: 168px; }
+  .sun-wrap { width: 104px; height: 104px; }
   .chip { font-size: 12px; padding: 6px 10px; }
   .chip-3, .chip-4 { display: none; }
-  .chip-1 { top: 22px; left: 0; } .chip-2 { top: auto; bottom: 26px; right: 0; }
+  .chip-1 { top: 10px; left: 0; } .chip-2 { top: auto; bottom: 12px; right: 0; }
   .preview { grid-template-columns: 1fr; }
   .preview .col:nth-child(n+4) { display: none; }
   .nav-actions .btn:not(.btn-p) { display: none; }
@@ -630,7 +657,7 @@ section { position: relative; }
   </div>
 </div>
 <script>
-  // First visit only, never with reduce motion. Gone in under two seconds, or on any tap or key.
+  // First visit only, never with reduce motion. Gone in about a second, or on any tap or key.
   (function () {
     var seen = null;
     try { seen = localStorage.getItem('ss_hello'); localStorage.setItem('ss_hello', '1'); } catch (e) { seen = '1'; }
@@ -640,7 +667,7 @@ section { position: relative; }
     function bye() { el.classList.add('bye'); setTimeout(function () { el.remove(); }, 600); removeEventListener('keydown', bye); }
     el.addEventListener('click', bye);
     addEventListener('keydown', bye);
-    setTimeout(bye, 1700);
+    setTimeout(bye, 1000); // short: it sits in front of the headline on a first visit
   })();
 </script>
 {% endif %}
@@ -662,6 +689,7 @@ section { position: relative; }
     <div class="nav-links">
       <a class="nav-link" href="#how">How it works</a>
       <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#faq">FAQ</a>
       <a class="nav-link" href="/hiring">Hiring? Post a job</a>
     </div>
     <div class="nav-actions">
@@ -688,13 +716,13 @@ section { position: relative; }
             <a class="btn btn-p btn-lg magnetic" href="/signup">Start free <span class="arrow" aria-hidden="true">→</span></a>
             <a class="btn btn-lg magnetic" href="/login">Log in</a>
           </div>
-          <div class="hero-note reveal" style="--d:650ms">Free to use. Your data stays private.</div>
+          <div class="hero-note reveal" style="--d:650ms">Free, no card needed. Read-only inbox access you can switch off any time. <a href="#faq">How we use your inbox</a></div>
           {% if fresh and live and live.show %}
           <div class="live-stats reveal" style="--d:750ms">
             <span class="live-badge"><span class="live" aria-hidden="true"></span>Live · last {{ live.window_days }} days</span>
             <div class="ls"><b data-count="{{ live.roles }}">{{ "{:,}".format(live.roles) }}</b><span>open roles found</span></div>
             <div class="ls"><b data-count="{{ live.companies }}">{{ "{:,}".format(live.companies) }}</b><span>companies hiring</span></div>
-            <div class="ls"><b data-count="{{ live.new_this_week }}">{{ "{:,}".format(live.new_this_week) }}</b><span>new this week</span></div>
+            {% if live.new_this_week %}<div class="ls"><b data-count="{{ live.new_this_week }}">{{ "{:,}".format(live.new_this_week) }}</b><span>new this week</span></div>{% endif %}
           </div>
           {% endif %}
         </div>
@@ -819,7 +847,7 @@ section { position: relative; }
           </div>{% endif %}
           <div class="step-num">01</div>
           <h3>Connect your inbox</h3>
-          <p>Applications from LinkedIn, Naukri and others land on your board on their own.</p>
+          <p>Applications from LinkedIn, Naukri and others land on your board on their own. Read-only: Sunny only looks for job emails.</p>
         </div>
         <div class="step reveal" style="--d:120ms">
           <div class="step-ico" aria-hidden="true">
@@ -927,6 +955,47 @@ section { position: relative; }
           <h3>Follow-up nudges</h3>
           <p>Know when to follow up, with the email already drafted.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="kicker reveal">Questions</div>
+      <h2 class="reveal" id="faq-title" style="--d:60ms">Before you connect anything.</h2>
+      <div class="faq-list">
+        <details class="reveal" open>
+          <summary>Does Sunny Side read all my email?</summary>
+          <p>No. It connects to Gmail read-only and looks at the last 7 days for emails from job sites (LinkedIn, Indeed,
+            Greenhouse, Lever, Workday and others) or from companies already on your board. Only an email that matches one of
+            your jobs is saved, to that job. It never sends, deletes or marks anything as read in your inbox.</p>
+        </details>
+        <details class="reveal">
+          <summary>How do I connect my inbox, and can I switch it off?</summary>
+          <p>You add a Gmail app password, which you create in your Google account and can revoke there any time. We store it
+            encrypted and never show it again. Clear it in Settings and Sunny stops reading. You can also export or delete
+            your whole account from Settings. Connecting your inbox is optional: the board, search and fit scores work without it.</p>
+        </details>
+        <details class="reveal">
+          <summary>Does it work with Outlook or Yahoo?</summary>
+          <p>Gmail only for now. Until other inboxes are supported, you can add jobs by pasting a link or searching from Find Jobs,
+            and move them along your board yourself.</p>
+        </details>
+        <details class="reveal">
+          <summary>How does it tell a rejection from a "thanks for applying" email?</summary>
+          <p>It reads the wording. A "we received your application" email marks the job Applied, an invite marks it Interview, and
+            it only moves a job to Rejected when the email says so. It never moves a job backwards, and you can move any card
+            yourself if it gets one wrong.</p>
+        </details>
+        <details class="reveal">
+          <summary>How is the fit score worked out?</summary>
+          <p>Your resume is compared with the job description and you get a 1 to 10 score with the skills you match and the ones
+            you're missing. It's a guide to where your time is best spent, not a prediction of who gets hired.</p>
+        </details>
+        <details class="reveal">
+          <summary>Is it really free?</summary>
+          <p>Yes. No card, no trial that turns into a bill, and no ads.</p>
+        </details>
       </div>
     </div>
   </section>
