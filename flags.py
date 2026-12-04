@@ -51,6 +51,10 @@ FLAGS = {
                          "Live job numbers, who's hiring, browse chips, animated how-it-works and Sunny's welcome "
                          "on the public homepage. Admins can preview it at /?preview=home.",
                          default="admin"),
+    "fun_board": Flag("Playful pipeline board",
+                      "Colourful columns with emoji, Sunny's journey strip above the board, hot-match flames, "
+                      "friendly empty columns and little celebrations when a card moves forward.",
+                      default="admin"),
     "market_scan": Flag("Homepage job scan",
                         "A daily search of public LinkedIn listings for common roles across India's main cities, "
                         "used only for the homepage's live numbers and map. Runs unless this is Off.",

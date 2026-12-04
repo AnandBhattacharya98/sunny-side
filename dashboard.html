@@ -1372,6 +1372,10 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 <link rel="stylesheet" href="/static/motion/app-motion.css?v=3">
 <script defer src="/static/vendor/sunny-anim.min.js?v=1"></script>
 <script defer src="/static/motion/app-motion.js?v=4"></script>
+{% if view_mode == 'board' and feature('fun_board') %}
+<link rel="stylesheet" href="/static/board/fun-board.css?v=1">
+<script defer src="/static/board/fun-board.js?v=1"></script>
+{% endif %}
 </head>
 <body data-uid="{{ session.get('user_id') or '' }}">
 
@@ -1912,7 +1916,9 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
     </div>
   </div>
 
-  <div class="board">
+  {% set fun_board = feature('fun_board') %}
+  {% if fun_board %}{% include "board_fun.html" %}{% endif %}
+  <div class="board{% if fun_board %} fb-on{% endif %}">
     {% for col in cols %}
     {% set column_title = {
       'whatsapp': 'Self-Import',
