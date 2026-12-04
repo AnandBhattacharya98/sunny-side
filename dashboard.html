@@ -1372,9 +1372,9 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 <link rel="stylesheet" href="/static/motion/app-motion.css?v=3">
 <script defer src="/static/vendor/sunny-anim.min.js?v=1"></script>
 <script defer src="/static/motion/app-motion.js?v=4"></script>
-{% if view_mode == 'board' and feature('fun_board') %}
-<link rel="stylesheet" href="/static/board/fun-board.css?v=2">
-<script defer src="/static/board/fun-board.js?v=1"></script>
+{% if feature('fun_board') %}
+<link rel="stylesheet" href="/static/board/fun-board.css?v=3">
+{% if view_mode == 'board' %}<script defer src="/static/board/fun-board.js?v=1"></script>{% endif %}
 {% endif %}
 </head>
 <body data-uid="{{ session.get('user_id') or '' }}">
@@ -1812,7 +1812,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 </nav>
 
 <!-- Main Kanban Board / Emails Feed -->
-<main class="main">
+<main class="main{% if feature('fun_board') %} fb-bg{% endif %}">
   {% if view_mode == 'board' %}
   <div class="board-header" style="gap: 16px;">
     <h2 class="board-title" style="flex-shrink: 0; margin-bottom: 0;">Application Pipeline</h2>
