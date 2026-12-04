@@ -202,9 +202,9 @@ def sync_job_statuses_from_email(db_path: str = DB_PATH, user_id: int | None = N
         try:
             status, _ = mail.select('"[Gmail]/All Mail"', readonly=True)
             if status != "OK":
-                mail.select("inbox")
+                mail.select("inbox", readonly=True)
         except Exception:
-            mail.select("inbox")
+            mail.select("inbox", readonly=True)
     except Exception as e:
         print(f"[Email Sync] Connection failed: {e}")
         return 0
@@ -243,7 +243,7 @@ def sync_job_statuses_from_email(db_path: str = DB_PATH, user_id: int | None = N
     
     # Process email IDs from newest to oldest
     for e_id in reversed(email_ids):
-        res, msg_data = mail.fetch(e_id, "(RFC822)")
+        res, msg_data = mail.fetch(e_id, "(BODY.PEEK[])")  # PEEK: never marks a mail as read
         if res != "OK":
             continue
             

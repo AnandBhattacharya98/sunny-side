@@ -1,6 +1,6 @@
 {# Load first in <head>: the cookie guard must be in place before anything reads localStorage. #}
-<script src="/static/site/consent.js?v=2" data-version="{{ site.consent_version }}"></script>
-<link rel="stylesheet" href="/static/site/site.css?v=1">
+<script src="/static/site/consent.js?v=3" data-version="{{ site.consent_version }}"></script>
+<link rel="stylesheet" href="/static/site/site.css?v=2">
 {% if app_env and app_env != 'production' %}
 {# Staging copy of the site: keep it out of search results and make it obvious which site you're on. #}
 <meta name="robots" content="noindex, nofollow">
