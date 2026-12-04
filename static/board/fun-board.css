@@ -116,6 +116,30 @@
 @keyframes fbHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px) scale(1.06); } 70% { transform: translateY(1px) scale(.98); } }
 @keyframes fbFlash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--fb-c) 70%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
 
+/* ---------- Backdrop for every signed-in page (main.fb-bg) ----------
+   Quiet and static: a soft warm light from the top corner, a faint cool tone opposite,
+   and a fine dot grid that gives the empty space some texture without drawing the eye. */
+.main.fb-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(42, 35, 21, .11) 1px, transparent 1.3px),
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(255, 167, 0, .14), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 0% 100%, rgba(59, 130, 246, .06), transparent 70%),
+    linear-gradient(180deg, #FFFBF3 0%, var(--bg) 40%);
+  background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 11px 11px, 0 0, 0 0, 0 0;
+}
+[data-theme="dark"] .main.fb-bg {
+  background-image:
+    radial-gradient(rgba(255, 246, 226, .075) 1px, transparent 1.3px),
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(255, 167, 0, .09), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 0% 100%, rgba(96, 165, 250, .05), transparent 70%),
+    linear-gradient(180deg, #16120D 0%, var(--bg) 45%);
+}
+/* Columns sit on the backdrop as frosted panels so cards stay easy to read */
+.fb-on .col { background-color: color-mix(in srgb, var(--sur) 62%, transparent); }
+[data-theme="dark"] .fb-on .col { background-color: rgba(18, 16, 14, .72); }
+
 /* ---------- Narrow screens: Sunny's line on top, the stops scroll sideways underneath ---------- */
 @media (max-width: 1100px) {
   .fb-journey { flex-direction: column; align-items: stretch; gap: 10px; }

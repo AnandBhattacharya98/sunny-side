@@ -83,3 +83,17 @@ def test_files_respect_reduce_motion_and_never_block_a_move():
     assert "infinite" not in css
     # The site opens in light unless you chose dark; never follow the device
     assert "prefers-color-scheme" not in css
+
+
+def test_backdrop_on_every_signed_in_page(conn):
+    flags.set_state(conn, "fun_board", "on")
+    c = dashboard.app.test_client()
+    with c.session_transaction() as s:
+        s["user_id"] = UID
+        s["username"] = "fun_user"
+    for path in ("/", "/find", "/progress", "/emails"):
+        html = c.get(path).get_data(as_text=True)
+        assert '<main class="main fb-bg">' in html, path
+        assert "/static/board/fun-board.css" in html, path
+    # The board's script only loads on the board
+    assert "fun-board.js" not in c.get("/progress").get_data(as_text=True)
