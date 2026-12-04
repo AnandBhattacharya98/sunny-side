@@ -1,0 +1,62 @@
+{# Playful board (feature switch "fun_board"): Sunny's journey strip above the columns.
+   Counts come from the board itself, so it is right on first paint; static/board/fun-board.js
+   adds the jump-to-column taps and the move celebrations. #}
+{% set n_new = board['new']|length + (board['whatsapp']|length if 'whatsapp' in board else 0) %}
+{% set n_short = board['shortlisted']|length %}
+{% set n_app = board['applied']|length %}
+{% set n_int = board['interviewing']|length %}
+{% set n_off = board['offer']|length %}
+{% set stops = [('new', 'Inbox', n_new), ('shortlisted', 'Shortlist', n_short), ('applied', 'Applied', n_app),
+                ('interviewing', 'Interviewing', n_int), ('offer', 'Offer', n_off)] %}
+{% set ns = namespace(far=-1) %}
+{% for key, label, n in stops %}{% if n %}{% set ns.far = loop.index0 %}{% endif %}{% endfor %}
+{% if n_off %}
+  {% set mood, line = 'cheer', 'An offer on your board! I’m doing a happy dance.' %}
+{% elif n_int %}
+  {% set mood, line = 'happy', (n_int ~ ' interview' ~ ('s' if n_int > 1 else '') ~ ' in play. You’ve got this!') %}
+{% elif n_app %}
+  {% set mood, line = 'smile', (n_app ~ ' application' ~ ('s' if n_app > 1 else '') ~ ' out in the world. Fingers crossed!') %}
+{% elif n_short %}
+  {% set mood, line = 'peek', (n_short ~ ' on your shortlist. Pick one and hit apply?') %}
+{% elif n_new %}
+  {% set mood, line = 'peek', (n_new ~ ' fresh job' ~ ('s' if n_new > 1 else '') ~ ' in your inbox. Let’s find a favourite.') %}
+{% else %}
+  {% set mood, line = 'smile', 'Your board is empty. Find some jobs and I’ll cheer you on.' %}
+{% endif %}
+<section class="fb-journey" aria-label="Your job hunt so far" style="--fb-far: {{ [ns.far, 0]|max }};">
+  <div class="fb-hello">
+    <span class="fb-sunny" data-mood="{{ mood }}" aria-hidden="true">
+      <svg class="sunny" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <g class="s-rays" stroke="#FFA700" stroke-width="7" stroke-linecap="round">{% for a in [0, 45, 90, 135, 180, 225, 270, 315] %}<line x1="50" y1="3" x2="50" y2="14" transform="rotate({{ a }} 50 50)"></line>{% endfor %}</g>
+        <g class="s-body">
+          <circle cx="50" cy="50" r="31" fill="#FFA700"></circle>
+          <circle cx="50" cy="50" r="31" fill="none" stroke="#0D0C0A" stroke-width="2.5"></circle>
+          <ellipse cx="34" cy="58" rx="5.5" ry="3.2" fill="#FF6B3D" opacity="0.5"></ellipse>
+          <ellipse cx="66" cy="58" rx="5.5" ry="3.2" fill="#FF6B3D" opacity="0.5"></ellipse>
+          <g class="s-eyes">
+            <ellipse class="s-eye" cx="40" cy="46" rx="3.8" ry="5" fill="#0D0C0A"></ellipse>
+            <ellipse class="s-eye" cx="60" cy="46" rx="3.8" ry="5" fill="#0D0C0A"></ellipse>
+            <circle class="s-eye" cx="41.3" cy="44" r="1.3" fill="#FFFDF8"></circle>
+            <circle class="s-eye" cx="61.3" cy="44" r="1.3" fill="#FFFDF8"></circle>
+          </g>
+          <g class="s-joy" stroke="#0D0C0A" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M35.5 47 Q40 41 44.5 47"></path><path d="M55.5 47 Q60 41 64.5 47"></path>
+          </g>
+          <path class="s-smile" d="M41 58 Q50 67 59 58" stroke="#0D0C0A" stroke-width="3" stroke-linecap="round" fill="none"></path>
+          <ellipse class="s-mouth-open" cx="50" cy="60" rx="6" ry="5" fill="#0D0C0A"></ellipse>
+        </g>
+      </svg>
+    </span>
+    <p class="fb-bubble" id="fb-bubble">{{ line }}</p>
+  </div>
+  <ol class="fb-stops">
+    {% for key, label, n in stops %}
+    <li class="fb-stop fb-c-{{ key }}{% if n %} has{% endif %}{% if loop.index0 <= ns.far %} reached{% endif %}" style="--k: {{ loop.index0 }};">
+      <button type="button" class="fb-stop-btn" data-col="{{ key }}" aria-label="{{ label }}: {{ n }} job{{ '' if n == 1 else 's' }}. Show this column">
+        <span class="fb-stop-ic" aria-hidden="true"></span>
+        <span class="fb-stop-txt"><b>{{ n }}</b> {{ label }}</span>
+      </button>
+    </li>
+    {% endfor %}
+  </ol>
+</section>

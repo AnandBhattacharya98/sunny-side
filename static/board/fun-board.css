@@ -1,0 +1,142 @@
+/* Playful pipeline board (feature switch "fun_board", see board_fun.html and fun-board.js).
+   Each column gets its own colour and emoji, cards carry a stripe of their column's colour,
+   Sunny sits above the board with a line about how the hunt is going, and empty columns
+   say something friendlier than "Drop here". Uses the motion timings from
+   static/motion/app-motion.css; one-shot animations only, all off for reduced motion. */
+
+/* ---------- Column colours: --fb-c fills and tints, --fb-ink is the text-safe shade ---------- */
+.fb-on .col-whatsapp, .fb-c-whatsapp       { --fb-c: #14B8A6; --fb-ink: #0F766E; --fb-e: "📎"; }
+.fb-on .col-new, .fb-c-new                 { --fb-c: #3B82F6; --fb-ink: #1D4ED8; --fb-e: "📥"; }
+.fb-on .col-shortlisted, .fb-c-shortlisted { --fb-c: #FFA700; --fb-ink: #8A5200; --fb-e: "⭐"; }
+.fb-on .col-applied, .fb-c-applied         { --fb-c: #8B5CF6; --fb-ink: #6D28D9; --fb-e: "🚀"; }
+.fb-on .col-interviewing, .fb-c-interviewing { --fb-c: #FF6B3D; --fb-ink: #C2410C; --fb-e: "🎤"; }
+.fb-on .col-offer, .fb-c-offer             { --fb-c: #22C55E; --fb-ink: #15803D; --fb-e: "🎉"; }
+.fb-on .col-rejected, .fb-c-rejected       { --fb-c: #94A3B8; --fb-ink: #64748B; --fb-e: "🌧️"; }
+[data-theme="dark"] .fb-on .col-whatsapp, [data-theme="dark"] .fb-c-whatsapp { --fb-ink: #5EEAD4; }
+[data-theme="dark"] .fb-on .col-new, [data-theme="dark"] .fb-c-new { --fb-ink: #93C5FD; }
+[data-theme="dark"] .fb-on .col-shortlisted, [data-theme="dark"] .fb-c-shortlisted { --fb-ink: #FFC04D; }
+[data-theme="dark"] .fb-on .col-applied, [data-theme="dark"] .fb-c-applied { --fb-ink: #C4B5FD; }
+[data-theme="dark"] .fb-on .col-interviewing, [data-theme="dark"] .fb-c-interviewing { --fb-ink: #FDBA74; }
+[data-theme="dark"] .fb-on .col-offer, [data-theme="dark"] .fb-c-offer { --fb-ink: #86EFAC; }
+[data-theme="dark"] .fb-on .col-rejected, [data-theme="dark"] .fb-c-rejected { --fb-ink: #CBD5E1; }
+
+/* ---------- Columns ---------- */
+.fb-on .col {
+  position: relative; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fb-c) 13%, transparent) 0, color-mix(in srgb, var(--fb-c) 4%, transparent) 120px, transparent 260px);
+  border-color: color-mix(in srgb, var(--fb-c) 22%, var(--bdr));
+}
+.fb-on .col::before {  /* a bright cap along the top edge */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+  background: var(--fb-c); border-radius: var(--r) var(--r) 0 0;
+}
+.fb-on .col-hd { color: var(--fb-ink); font-size: 11.5px; }
+.fb-on .col-hd > span:first-child::before {
+  content: var(--fb-e); content: var(--fb-e) / "";
+  display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 2px;
+  font-size: 15px; letter-spacing: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--fb-c) 18%, var(--sur));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fb-c) 45%, transparent);
+  transition: transform 300ms var(--m-spring, ease);
+}
+.fb-on .col:hover .col-hd > span:first-child::before { transform: rotate(-12deg) scale(1.08); }
+.fb-on .col-ct { background: var(--fb-c); color: #0D0C0A; min-width: 24px; text-align: center; font-size: 11px; padding: 2px 8px; }
+.fb-on .col-rejected .col-ct, .fb-on .col-applied .col-ct, .fb-on .col-new .col-ct { color: #fff; }
+[data-theme="dark"] .fb-on .col-rejected .col-ct { color: #0D0C0A; }
+.fb-on .col.over { background: color-mix(in srgb, var(--fb-c) 16%, var(--sur)); border-color: var(--fb-c); }
+
+/* ---------- Cards: a stripe of the column's colour, a warmer hover ---------- */
+.fb-on .jcard { border-left: 4px solid var(--fb-c); padding-left: 13px; }
+.fb-on .jcard:hover { border-color: color-mix(in srgb, var(--fb-c) 70%, transparent); border-left-color: var(--fb-c);
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--fb-c) 55%, transparent); }
+.fb-on .jcard .js { white-space: nowrap; }
+.fb-on .jcard.fb-hot .js::before { content: "🔥 "; content: "🔥 " / ""; }
+.fb-on .jcard.fb-hot::after {  /* a small "hot match" tab in the corner */
+  content: "Hot match"; position: absolute; top: -1px; right: 14px;
+  font: 700 9px/1 'Space Grotesk', sans-serif; letter-spacing: .04em; text-transform: uppercase;
+  background: #FF6B3D; color: #fff; padding: 4px 7px 5px; border-radius: 0 0 7px 7px;
+}
+.fb-on .jcard.fb-hot:hover::after { opacity: 0; }  /* make room for the delete button */
+.fb-on .jcard.fb-hot .jt { padding-right: 62px; }
+
+/* ---------- Empty columns ---------- */
+.fb-on .drop-hint.fb-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 12px;
+  border-color: color-mix(in srgb, var(--fb-c) 35%, var(--bdr)); background: color-mix(in srgb, var(--fb-c) 5%, transparent); color: var(--mut); }
+.fb-empty-e { font-size: 30px; line-height: 1; }
+.fb-empty-t { font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; color: var(--txt); line-height: 1.35; max-width: 210px; }
+.fb-empty-s { font-family: 'Inter', sans-serif; font-size: 10.5px; color: var(--mut); }
+.fb-on .col.over .fb-empty-e { animation: fbHop 600ms var(--m-spring, ease); }
+
+/* ---------- Sunny's journey strip ---------- */
+.fb-journey { display: flex; align-items: center; gap: 18px; margin: 0 0 16px; padding: 10px 14px 10px 10px;
+  background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--r, 18px);
+  box-shadow: 0 6px 22px -14px rgba(42, 35, 21, .35); animation: ssRise var(--m-slow, 560ms) var(--m-ease, ease) backwards; }
+.fb-hello { display: flex; align-items: center; gap: 10px; flex: 0 1 380px; min-width: 0; }
+.fb-sunny { flex: 0 0 auto; width: 52px; height: 52px; display: block; animation: fbPop 700ms var(--m-spring, ease) 200ms backwards; }
+.fb-sunny[data-mood="cheer"] .sunny .s-eye, .fb-sunny[data-mood="happy"] .sunny .s-eye { opacity: 0; }
+.fb-sunny[data-mood="cheer"] .sunny .s-joy, .fb-sunny[data-mood="happy"] .sunny .s-joy { opacity: 1; }
+.fb-sunny[data-mood="cheer"] .sunny .s-smile { opacity: 0; }
+.fb-sunny[data-mood="cheer"] .sunny .s-mouth-open { opacity: 1; }
+.fb-sunny[data-mood="peek"] .sunny .s-eyes { transform: translate(3px, -1px); }
+.fb-sunny[data-mood="cheer"] { animation: fbPop 700ms var(--m-spring, ease) 200ms backwards, fbHop 600ms ease-out 900ms 2; }
+.fb-sunny.fb-cheer-now .sunny .s-eye { opacity: 0; }
+.fb-sunny.fb-cheer-now .sunny .s-joy { opacity: 1; }
+.fb-sunny.fb-cheer-now { animation: fbHop 600ms ease-out 2; }
+.fb-bubble { position: relative; margin: 0; padding: 8px 12px; border-radius: 14px; font-size: 13px; font-weight: 600; line-height: 1.35;
+  background: color-mix(in srgb, var(--pur) 14%, var(--sur)); color: var(--txt); }
+.fb-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px; }
+
+.fb-stops { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; position: relative; }
+.fb-stop { flex: 1 1 0; min-width: 0; display: flex; align-items: center; position: relative; }
+.fb-stop + .fb-stop::before {  /* the path between two stops, filled once you've got that far */
+  content: ""; flex: 1 1 auto; min-width: 8px; height: 4px; margin: 0 4px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, var(--bdr) 0 6px, transparent 6px 10px);
+}
+.fb-stop.reached + .fb-stop.reached::before { background: linear-gradient(90deg, var(--pur), var(--fb-c)); }
+.fb-stop:first-child { flex: 0 0 auto; }
+.fb-stop-btn { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; padding: 5px 11px 5px 5px; min-height: 40px;
+  border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--fb-c) 35%, var(--bdr)); background: var(--sur); color: var(--mut);
+  font: 600 12px/1 'Inter', sans-serif; cursor: pointer; white-space: nowrap;
+  transition: transform 240ms var(--m-spring, ease), border-color var(--m-fast, .16s), box-shadow var(--m-fast, .16s); }
+.fb-stop-btn:hover { transform: translateY(-2px); border-color: var(--fb-c); box-shadow: 0 6px 16px -8px var(--fb-c); }
+.fb-stop-btn:focus-visible { outline: 2px solid var(--fb-ink); outline-offset: 2px; }
+.fb-stop-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 14px;
+  background: color-mix(in srgb, var(--fb-c) 16%, var(--sur)); filter: grayscale(1); opacity: .55; }
+.fb-stop-ic::before { content: var(--fb-e); content: var(--fb-e) / ""; }
+.fb-stop-txt b { font: 700 14px/1 'Space Grotesk', sans-serif; color: var(--txt); margin-right: 2px; }
+.fb-stop.has .fb-stop-btn { color: var(--fb-ink); background: color-mix(in srgb, var(--fb-c) 9%, var(--sur)); }
+.fb-stop.has .fb-stop-ic { filter: none; opacity: 1; background: var(--fb-c); }
+.fb-stop.has .fb-stop-btn { animation: fbPop 520ms var(--m-spring, ease) backwards; animation-delay: calc(300ms + var(--k, 0) * 90ms); }
+
+/* A column you jumped to from the strip flashes its colour once */
+.fb-on .col.fb-flash { animation: fbFlash 1s var(--m-ease, ease); }
+
+@keyframes fbPop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+@keyframes fbHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px) scale(1.06); } 70% { transform: translateY(1px) scale(.98); } }
+@keyframes fbFlash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--fb-c) 70%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+
+/* ---------- Narrow screens: Sunny's line on top, the stops scroll sideways underneath ---------- */
+@media (max-width: 1100px) {
+  .fb-journey { flex-direction: column; align-items: stretch; gap: 10px; }
+  .fb-hello { flex: 0 0 auto; }
+  .fb-stops { overflow-x: auto; scrollbar-width: none; padding: 4px 2px 6px; margin: -4px -2px -6px; }
+  .fb-stops::-webkit-scrollbar { display: none; }
+  .fb-stop { flex: 0 0 auto; }
+  .fb-stop + .fb-stop::before { flex: 0 0 18px; }
+}
+@media (max-width: 600px) {
+  .fb-journey { padding: 10px; border-radius: 16px; }
+  .fb-sunny { width: 44px; height: 44px; }
+  .fb-bubble { font-size: 12.5px; }
+  .fb-on .jcard.fb-hot .jt { padding-right: 0; }
+  .fb-on .jcard.fb-hot::after { position: static; display: inline-block; margin-bottom: 6px; border-radius: 6px; }
+  .fb-on .jcard.fb-hot:hover::after { opacity: 1; }
+}
+
+/* ---------- Reduce motion: same colours and words, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fb-journey, .fb-sunny, .fb-sunny.fb-cheer-now, .fb-stop.has .fb-stop-btn, .fb-on .col.fb-flash,
+  .fb-on .col.over .fb-empty-e { animation: none !important; }
+  .fb-stop-btn:hover, .fb-on .col:hover .col-hd > span:first-child::before { transform: none !important; }
+}
