@@ -420,6 +420,10 @@ def migrate_db(conn) -> None:
     import flags
     flags.migrate(conn)
 
+    # Public job scan behind the homepage's live numbers (market_scan.py)
+    import market_scan
+    market_scan.migrate(conn)
+
     _encrypt_legacy_secrets(conn)
     _run_once(conn, "2026-10-reset-landing-wall-optin", _reset_landing_wall_optin)
     _run_once(conn, "2026-10-drop-default-pm-title", _drop_default_pm_title)
@@ -601,7 +605,9 @@ def _schema_fingerprint() -> str:
     import recruiter
     import learning
     import flags
-    parts = [inspect.getsource(f) for f in (_create_tables, migrate_db, recruiter.migrate, learning.migrate, flags.migrate)]
+    import market_scan
+    parts = [inspect.getsource(f) for f in (_create_tables, migrate_db, recruiter.migrate, learning.migrate, flags.migrate,
+                                            market_scan.migrate)]
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
 
 

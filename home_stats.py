@@ -209,6 +209,16 @@ def compute(conn, now: datetime | None = None) -> dict:
         f"ORDER BY scraped_at DESC LIMIT {MAX_ROWS}",
         (since, *PUBLIC_SOURCES),
     ).fetchall()
+    try:  # the broad public scan (market_scan.py); counted the same way, never shown with links
+        rows = list(rows) + list(conn.execute(
+            f"SELECT company, title, location, scraped_at FROM market_jobs WHERE seen_at >= ? "
+            f"ORDER BY scraped_at DESC LIMIT {MAX_ROWS}", (since,)).fetchall())
+    except Exception:
+        try:
+            conn.rollback()  # Postgres aborts the transaction on a missing table
+        except Exception:
+            pass
+    rows.sort(key=lambda r: r[3] or "", reverse=True)
 
     seen = {}
     for r in rows:

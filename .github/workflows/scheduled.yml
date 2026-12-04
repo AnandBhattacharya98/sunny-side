@@ -1,0 +1,63 @@
+name: Scheduled jobs
+
+# Two jobs for the live site, both free on a public repository:
+#  - keep-warm: Render's free plan puts the site to sleep after 15 idle minutes, and the next visitor then
+#    waits about a minute on "Application loading". A ping every 10 minutes keeps it awake. Remove this job
+#    if the live service moves to a paid Render plan (they never sleep).
+#  - daily: runs the daily job search for every user, the public homepage scan and the digest emails,
+#    by calling /api/cron/daily-recommendations. Needs the repository secret CRON_SECRET set to the same
+#    value as CRON_SECRET on the live Render service. It skips itself until the secret exists.
+#
+# LIVE_URL (repository variable) overrides the live site's address.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # keep-warm
+    - cron: "30 1 * * *"     # daily, 7:00 AM India time
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which job to run"
+        type: choice
+        options: [daily, keep-warm]
+        default: daily
+
+permissions:
+  contents: read
+
+env:
+  LIVE_URL: ${{ vars.LIVE_URL || 'https://pm-job-hunter-qfva.onrender.com' }}
+
+jobs:
+  keep-warm:
+    if: github.event.schedule == '*/10 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'keep-warm')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Ping the live site
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 150 --retry 2 --retry-delay 10 "$LIVE_URL/healthz" || true)
+          echo "healthz answered $code"
+
+  daily:
+    if: github.event.schedule == '30 1 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'daily')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Start the daily run
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning::CRON_SECRET repository secret is not set, so the daily run was skipped."
+            exit 0
+          fi
+          # Wake the site first (it may be asleep), then start the run. The site answers at once and works in the background.
+          curl -s -o /dev/null --max-time 150 --retry 3 --retry-delay 15 "$LIVE_URL/healthz" || true
+          code=$(curl -s -o /tmp/out.txt -w '%{http_code}' --max-time 60 --retry 2 --retry-delay 10 \
+            -X POST -H "X-Cron-Token: $CRON_SECRET" "$LIVE_URL/api/cron/daily-recommendations")
+          cat /tmp/out.txt; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::Daily run answered HTTP $code"
+            exit 1
+          fi

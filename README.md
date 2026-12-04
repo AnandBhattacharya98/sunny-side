@@ -28,7 +28,7 @@ An AI-augmented job application tracker and companion. It automatically scrapes 
 |:---|:---|:---|
 | `FLASK_SECRET_KEY` | **Yes (production)** | Signs login sessions and encrypts saved credentials. If unset, a key is generated into `.secret_key`; losing that file logs everyone out and makes saved Gmail passwords/Gemini keys unreadable |
 | `ADMIN_PASSWORD` | **Yes (production)** | Password for the `admin` account, applied at every startup. If unset, a random one is generated and printed to the logs (the old default `admin` password is replaced automatically) |
-| `CRON_SECRET` | For daily emails | Token your scheduler sends as `X-Cron-Token` to `POST /api/cron/daily-recommendations`. The endpoint is disabled until this is set |
+| `CRON_SECRET` | For daily emails and fresh homepage numbers | Token your scheduler sends as `X-Cron-Token` to `POST /api/cron/daily-recommendations`. The endpoint is disabled until this is set. The "Scheduled jobs" GitHub workflow calls it every morning (7 AM India time) once the same value is saved as the repository secret `CRON_SECRET`; it also pings `/healthz` every 10 minutes so the free Render plan doesn't fall asleep |
 | `DATA_ENCRYPTION_KEY` | Optional | Fernet key used to encrypt users' saved Gmail app passwords and Gemini keys (defaults to one derived from `FLASK_SECRET_KEY`) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional | Enables "Sign in with Google" |
 | `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | Optional | Enables "Sign in with LinkedIn" |

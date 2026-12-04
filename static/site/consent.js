@@ -129,8 +129,9 @@
       '<section class="ss-cc" role="region" aria-label="Cookie choices">' +
         '<div class="ss-cc-text">' +
           '<strong>Cookies, kept to a minimum.</strong> ' +
-          'We use one essential cookie to keep you signed in and safe. With your OK we also remember ' +
-          'preferences on this device, like your theme and dismissed tips. No ads, no analytics, no tracking. ' +
+          '<span class="ss-cc-long">We use one essential cookie to keep you signed in and safe. With your OK we also remember ' +
+          'preferences on this device, like your theme and dismissed tips. No ads, no analytics, no tracking. </span>' +
+          '<span class="ss-cc-short">One essential cookie keeps you signed in. Nothing else without your OK. </span>' +
           '<a href="/cookies">Cookie Policy</a>' +
         '</div>' +
         '<div class="ss-cc-actions">' +
