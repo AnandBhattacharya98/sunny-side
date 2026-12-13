@@ -9,27 +9,27 @@
   function calm() { return !!(mq && mq.matches); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  var EMPTY = {
-    whatsapp: ['📎', 'Paste a job link above to add it', 'or drop a card here'],
-    new: ['📬', 'Inbox zero! New matches land here', 'or drop a card here'],
-    shortlisted: ['⭐', 'Star the jobs you like best', 'drop a card here'],
-    applied: ['🚀', 'Your first application will blast off here', 'drop a card here'],
-    interviewing: ['🎤', 'Interviews show up here. Sunny’s warming up!', 'drop a card here'],
-    offer: ['🎁', 'Your offer will land right here', 'drop a card here'],
-    rejected: ['☀️', 'Nothing here. Keep shining!', 'drop a card here']
+  var EMPTY = {  // [icon (unused, hidden by CSS), line, hint]
+    whatsapp: ['', 'Paste a job link above to add it', 'or drop a card here'],
+    new: ['', 'No new matches yet', 'drop a card here'],
+    shortlisted: ['', 'Shortlist the roles you like best', 'drop a card here'],
+    applied: ['', 'Applications you send appear here', 'drop a card here'],
+    interviewing: ['', 'Interviews appear here', 'drop a card here'],
+    offer: ['', 'Offers appear here', 'drop a card here'],
+    rejected: ['', 'Nothing here', 'drop a card here']
   };
-  var COLOURS = {
-    shortlisted: ['#FFA700', '#FFC04D', '#FFE08A'],
-    applied: ['#8B5CF6', '#C4B5FD', '#FFA700'],
-    interviewing: ['#FF6B3D', '#FDBA74', '#FFA700'],
-    new: ['#3B82F6', '#93C5FD', '#FFA700']
+  var COLOURS = {  // muted, to match the calmer board palette
+    shortlisted: ['#B69A62', '#D8C499', '#A19C93'],
+    applied: ['#7E7BA3', '#BAB8D4', '#A19C93'],
+    interviewing: ['#B07F68', '#D8B2A0', '#A19C93'],
+    new: ['#6F84A0', '#AEBDD2', '#A19C93']
   };
   var CHEERS = {
-    shortlisted: 'Ooh, good pick! ⭐',
-    applied: 'Application launched! 🚀 Fingers crossed.',
-    interviewing: 'Interview time! You’ve got this 🎤',
-    offer: 'AN OFFER!! 🎉 I’m so proud of you.',
-    rejected: 'Their loss. On to the next one ☀️'
+    shortlisted: 'Added to your shortlist.',
+    applied: 'Marked as applied. Good luck!',
+    interviewing: 'Interview stage. You’ve got this.',
+    offer: 'An offer! Congratulations.',
+    rejected: 'Noted. On to the next one.'
   };
 
   function decorate() {
@@ -80,8 +80,8 @@
       if (stop) r = stop.getBoundingClientRect();
     }
     A.confetti({
-      particleCount: status === 'interviewing' ? 60 : 36, spread: 60, startVelocity: 26, gravity: 1.1, ticks: 140,
-      scalar: 0.8, colors: colours, shapes: status === 'shortlisted' ? ['star'] : ['circle', 'square'],
+      particleCount: 24, spread: 60, startVelocity: 26, gravity: 1.1, ticks: 140,
+      scalar: 0.8, colors: colours, shapes: ['circle', 'square'],
       origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + 20) / innerHeight },
       disableForReducedMotion: true, zIndex: 30000
     });
