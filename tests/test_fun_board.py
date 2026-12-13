@@ -97,3 +97,13 @@ def test_backdrop_on_every_signed_in_page(conn):
         assert "/static/board/fun-board.css" in html, path
     # The board's script only loads on the board
     assert "fun-board.js" not in c.get("/progress").get_data(as_text=True)
+
+
+def test_board_has_no_followup_panel_and_a_calm_palette(conn):
+    # AB (Dec 2026): the "Worth a follow-up" panel took too much room, and the board should look professional
+    flags.set_state(conn, "fun_board", "on")
+    html = board_html()
+    assert "Worth a follow-up" not in html and "followup-strip" not in html and "loadFollowups" not in html
+    css = open(os.path.join(ROOT, "static/board/fun-board.css"), encoding="utf-8").read()
+    for loud in ("#FF6B3D", "#8B5CF6", "#3B82F6", "#22C55E", "--fb-e"):
+        assert loud not in css, loud
